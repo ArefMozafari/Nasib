@@ -100,18 +100,24 @@ welcome in [issues](https://github.com/ArefMozafari/Nasib/issues).
 
 - **Needs:** an x64 desktop with GTK 4.6 or later (Ubuntu 22.04, Debian 12, Fedora 38, Linux Mint 21
   or newer), and Windscribe's Linux app, logged in. Nasib drives its command-line tool,
-  `/usr/bin/windscribe-cli`.
+  `/usr/bin/windscribe-cli`. The AppImage needs no GTK, only a distro as new as these (glibc 2.35).
 - **Install:** download one of these from the
   [latest release](https://github.com/ArefMozafari/Nasib/releases/latest):
   - Ubuntu, Debian, Mint: `Nasib-<version>-linux-x64.deb`, then
     `sudo apt install ./Nasib-<version>-linux-x64.deb`;
   - Fedora: `Nasib-<version>-linux-x64.rpm`, then `sudo dnf install ./Nasib-<version>-linux-x64.rpm`;
   - anything else: `Nasib-<version>-linux-x64.tar.gz`, then unpack it and run `./nasib/install.sh`,
-    which installs into `~/.local` without root. `./nasib/install.sh uninstall` removes it.
+    which installs into `~/.local` without root. `./nasib/install.sh uninstall` removes it;
+  - without installing: `Nasib-<version>-linux-x64.AppImage`, then
+    `chmod +x Nasib-<version>-linux-x64.AppImage` and open it. It carries its own GTK 4, so it's a larger
+    download. If it says it needs FUSE, install your distro's `fuse3` package, or run it with
+    `--appimage-extract-and-run`.
 - **Tray icon:** KDE, Cinnamon, Xfce, MATE and Ubuntu's GNOME show it. Stock GNOME, as on Fedora and
   Debian, needs the AppIndicator extension. Without a tray, the window stays open and closing it
   quits Nasib.
-- **Launch at login:** adds `~/.config/autostart/nasib.desktop`, which starts Nasib in the tray.
+- **Launch at login:** adds `~/.config/autostart/nasib.desktop`, which starts Nasib in the tray. Move the
+  AppImage to where it will stay first; the entry points at its current location, so turn the switch off
+  and on again after moving it or downloading a new version.
 - **Dark mode** follows the desktop's light or dark setting.
 
 ### Set Windscribe's anti-censorship options yourself
@@ -153,8 +159,8 @@ welcome in [issues](https://github.com/ArefMozafari/Nasib/issues).
 - Notifications come when it connects, when the tunnel drops, and when nothing works.
 - **Updates:** Nasib asks GitHub for the latest release at launch and once a day. When there's a
   newer one, you get an **Update to** button next to the app name, the same item in the menu, and one
-  notification. Each opens the release page; download the new version and replace the app, or on
-  Linux install the new package over the old one. Nasib never installs anything itself.
+  notification. Each opens the release page; download the new version and replace the app or the
+  AppImage, or on Linux install the new package over the old one. Nasib never installs anything itself.
 
 **Where it keeps things:** everything Nasib keeps is in `~/.ws-find` on macOS, `%LOCALAPPDATA%\Nasib`
 on Windows and `~/.local/share/nasib` on Linux:
@@ -233,8 +239,8 @@ repository root:
 
 - `./Linux/build.sh` runs the engine's and the app's tests for this machine's architecture. It needs
   bash and Docker.
-- `./Linux/build.sh release` runs them for x64, then writes `Nasib-<version>-linux-x64.deb`, `.rpm`
-  and `.tar.gz` into `Linux/build/`.
+- `./Linux/build.sh release` runs them for x64, then writes `Nasib-<version>-linux-x64.deb`, `.rpm`,
+  `.tar.gz` and `.AppImage` into `Linux/build/`.
 - The app icon is `Design/AppIcon.svg`; the tray glyphs are the `Design/` menu bar SVGs, recolored
   gray when packaging so they read on light and dark panels.
 
