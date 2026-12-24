@@ -4,6 +4,7 @@
 use ksni::blocking::{Handle, TrayMethods};
 use ksni::menu::StandardItem;
 use ksni::MenuItem;
+use nasib_linux::app_image::AppImage;
 use nasib_linux::controller::{ConnectionState, Controller};
 use nasib_linux::text;
 
@@ -66,6 +67,13 @@ impl ksni::Tray for Tray {
 
     fn icon_name(&self) -> String {
         self.icon.to_string()
+    }
+
+    /// An AppImage installs no icons, so the desktop is told where the bundled ones are.
+    fn icon_theme_path(&self) -> String {
+        AppImage::current()
+            .map(|app_image| app_image.icon_theme_path().to_string_lossy().into_owned())
+            .unwrap_or_default()
     }
 
     fn tool_tip(&self) -> ksni::ToolTip {

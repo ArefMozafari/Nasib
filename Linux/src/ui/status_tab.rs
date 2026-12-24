@@ -45,7 +45,7 @@ fn show_log(model: &AppModel) {
     let _ = fs::create_dir_all(&model.paths.state_directory);
     let _ = OpenOptions::new().create(true).append(true).open(&log);
     let uri = gio::File::for_path(&log).uri();
-    let _ = gio::AppInfo::launch_default_for_uri(&uri, None::<&gio::AppLaunchContext>);
+    super::open_uri(&uri);
 }
 
 fn header(update_button: &gtk::Button) -> gtk::Box {
