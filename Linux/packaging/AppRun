@@ -1,0 +1,6 @@
+#!/bin/sh
+# Starts Nasib inside the AppImage. The runtime sets APPDIR to the folder it mounted the bundle on.
+# The app clears these for the programs it opens; `BUNDLE_VARIABLES` in src/app_image.rs lists them.
+export GDK_PIXBUF_MODULE_FILE="$APPDIR/usr/lib/loaders.cache"
+export GSETTINGS_SCHEMA_DIR="$APPDIR/usr/share/glib-2.0/schemas"
+exec "$APPDIR/usr/bin/nasib" "$@"
