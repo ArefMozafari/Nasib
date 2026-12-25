@@ -21,7 +21,8 @@ that behave like the other two apps, and Nasib keeps their Windscribe tunnel wor
 
 ## Non-goals
 
-- AppImage, Flatpak or Snap. Bundling GTK 4 into them is large and fragile; distro packages pull it in.
+- Flatpak or Snap. Bundling GTK 4 into them is large and fragile; distro packages pull it in. AppImage
+  was on this list too, until a user asked for one (#22); see Packaging.
 - ARM release packages. The ARM build exists only to test in the VM.
 - Distros older than the targets below, and desktops without a tray (the window still works there).
 - A Linux-specific feature the other apps don't have.
@@ -130,6 +131,14 @@ that behave like the other two apps, and Nasib keeps their Windscribe tunnel wor
     hard dependency, since Windscribe's own package names differ by distro.
   - The tarball holds both binaries, the desktop file and icons, and an `install.sh` that copies them
     under `~/.local`.
+- It also writes `Nasib-<version>-linux-x64.AppImage` (#22), which runs without installing anything:
+  - It bundles GTK 4 and the SVG loader GTK draws icons with. A thin AppImage on the distro's GTK 4 would
+    be small, but wouldn't start where GTK 4 is missing, which is the case an AppImage is for.
+  - `linuxdeploy` copies the libraries. Its GTK plugin isn't used: it fixes the theme and forces X11, and a
+    fixed theme would stop the app following dark mode. `Linux/packaging/AppRun` sets the two variables the
+    bundle needs, and the app clears them for the programs it opens.
+  - Its files sit in a temporary mount, so launch at login names the AppImage file itself, and the tray and
+    notifications get the bundled icons' paths (`Linux/src/app_image.rs`).
 - The version comes from one place, `Linux/Cargo.toml`, bumped with the other two apps.
 
 ## Testing
