@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds and tests Nasib for Linux in an Ubuntu 22.04 container, so it works from any machine with Docker.
 #   ./Linux/build.sh          build and run the app's and the engine's tests (this machine's architecture)
-#   ./Linux/build.sh release  the same for x64, then write the .deb, .rpm and .tar.gz into Linux/build/
+#   ./Linux/build.sh release  the same for x64, then write the .deb, .rpm, .tar.gz and .AppImage into Linux/build/
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

@@ -9,11 +9,13 @@ use std::rc::Rc;
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use ksni::blocking::Handle;
+use nasib_linux::app_image::AppImage;
 use nasib_linux::launch::{is_background_launch, should_show_window};
 use nasib_linux::update_checker::{self, Release, CHECK_INTERVAL_SECONDS, CURRENT_VERSION};
 use nasib_linux::{appearance, login_item, notifier, text, APPLICATION_ID, APP_ICON_NAME};
 
 use ui::app_model::AppModel;
+use ui::open_uri;
 use ui::tray::{self, Tray, TrayAction};
 
 /// Everything the running app keeps, created on the first activation.
@@ -24,10 +26,6 @@ struct Running {
     release: RefCell<Option<Release>>,
     /// Keeps the app running while its window is hidden in the tray.
     _hold: Option<gio::ApplicationHoldGuard>,
-}
-
-fn open_uri(uri: &str) {
-    let _ = gio::AppInfo::launch_default_for_uri(uri, None::<&gio::AppLaunchContext>);
 }
 
 fn show_about(window: &gtk::ApplicationWindow) {
@@ -92,7 +90,9 @@ fn login_switch() -> gtk::Switch {
     let switch = gtk::Switch::new();
     switch.set_active(login_item::is_enabled(&directory));
     switch.set_valign(gtk::Align::Center);
-    let executable = std::env::current_exe().unwrap_or_default();
+    // An AppImage's own executable sits in a mount that's gone by the next login.
+    let executable = AppImage::current()
+        .map_or_else(|| std::env::current_exe().unwrap_or_default(), |app_image| app_image.file);
     switch.connect_state_set(move |switch, enabled| {
         if login_item::set_enabled(&directory, enabled, &executable).is_err() {
             switch.set_active(login_item::is_enabled(&directory));
@@ -105,6 +105,7 @@ fn login_switch() -> gtk::Switch {
 
 fn start(application: &gtk::Application, background: bool) -> Rc<Running> {
     ui::load_style();
+    ui::add_bundled_icons();
     if let Some(settings) = gtk::Settings::default() {
         // "No preference" from the desktop goes back to what the user's own GTK settings asked for.
         let own_choice = settings.is_gtk_application_prefer_dark_theme();
