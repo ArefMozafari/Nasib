@@ -1,6 +1,6 @@
 [package]
 name = "nasib-linux"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2024"
 description = "Keeps Windscribe connected from networks that block most of it."
 license = "MIT"
