@@ -1,6 +1,6 @@
 #!/bin/sh
-# Builds both binaries for release and writes the .deb, .rpm and .tar.gz into Linux/build/. Run it from the
-# repository root inside the build container; `Linux/build.sh release` does that.
+# Builds both binaries for release and writes the .deb, .rpm, .tar.gz and .AppImage into Linux/build/. Run it
+# from the repository root inside the build container; `Linux/build.sh release` does that.
 set -eu
 
 VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Linux/Cargo.toml | head -1)
@@ -62,5 +62,34 @@ cp "$TARGET/nasib" "$TARGET/nasib-engine" "Linux/packaging/$DESKTOP_FILE" Linux/
 cp Design/AppIcon.svg "$TAR_ROOT/icons/apps/nasib.svg"
 tray_glyphs "$TAR_ROOT/icons/status"
 tar -czf "$OUTPUT/$PACKAGE_NAME.tar.gz" -C "$(dirname "$TAR_ROOT")" nasib
+
+# .AppImage: the app with GTK 4 and everything else a desktop may lack. linuxdeploy copies the libraries in
+# and leaves out the ones that must come from the system, such as the graphics driver's.
+APP_DIRECTORY=$(mktemp -d)
+LIBRARY_DIRECTORY=/usr/lib/x86_64-linux-gnu
+PIXBUF_DIRECTORY="$LIBRARY_DIRECTORY/gdk-pixbuf-2.0"
+SCHEMA_DIRECTORY=usr/share/glib-2.0/schemas
+# mktemp makes the folder private; the mounted bundle must not carry that.
+chmod 755 "$APP_DIRECTORY"
+tray_glyphs "$APP_DIRECTORY/usr/share/icons/hicolor/scalable/status"
+# Icons are only found by name in a theme that has its index, which a minimal system may not have.
+cp /usr/share/icons/hicolor/index.theme "$APP_DIRECTORY/usr/share/icons/hicolor/"
+# GTK draws its icons through the SVG loader, which nothing links to, so it's named here.
+SVG_LOADER="$PIXBUF_DIRECTORY/2.10.0/loaders/libpixbufloader-svg.so"
+/opt/linuxdeploy/AppRun --appdir "$APP_DIRECTORY" \
+  --executable "$TARGET/nasib" \
+  --executable "$TARGET/nasib-engine" \
+  --library "$SVG_LOADER" \
+  --desktop-file "Linux/packaging/$DESKTOP_FILE" \
+  --icon-file Design/AppIcon.svg --icon-filename nasib \
+  --custom-apprun Linux/packaging/AppRun
+# The loader is listed without its folder, so it's found beside the other bundled libraries.
+"$PIXBUF_DIRECTORY/gdk-pixbuf-query-loaders" "$SVG_LOADER" \
+  | sed "s|$(dirname "$SVG_LOADER")/||" > "$APP_DIRECTORY/usr/lib/loaders.cache"
+mkdir -p "$APP_DIRECTORY/$SCHEMA_DIRECTORY"
+cp /$SCHEMA_DIRECTORY/org.gtk.gtk4.*.xml "$APP_DIRECTORY/$SCHEMA_DIRECTORY/"
+glib-compile-schemas "$APP_DIRECTORY/$SCHEMA_DIRECTORY"
+ARCH=x86_64 /opt/appimagetool/AppRun --no-appstream --runtime-file /opt/appimage-runtime \
+  "$APP_DIRECTORY" "$OUTPUT/$PACKAGE_NAME.AppImage"
 
 ls -l "$OUTPUT"
