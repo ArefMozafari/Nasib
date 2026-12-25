@@ -161,6 +161,8 @@ welcome in [issues](https://github.com/ArefMozafari/Nasib/issues).
   newer one, you get an **Update to** button next to the app name, the same item in the menu, and one
   notification. Each opens the release page; download the new version and replace the app or the
   AppImage, or on Linux install the new package over the old one. Nasib never installs anything itself.
+  The AppImage carries update information, so AppImageUpdate and AppImage managers can update it in
+  place, downloading only what changed.
 
 **Where it keeps things:** everything Nasib keeps is in `~/.ws-find` on macOS, `%LOCALAPPDATA%\Nasib`
 on Windows and `~/.local/share/nasib` on Linux:
@@ -240,7 +242,7 @@ repository root:
 - `./Linux/build.sh` runs the engine's and the app's tests for this machine's architecture. It needs
   bash and Docker.
 - `./Linux/build.sh release` runs them for x64, then writes `Nasib-<version>-linux-x64.deb`, `.rpm`,
-  `.tar.gz` and `.AppImage` into `Linux/build/`.
+  `.tar.gz`, `.AppImage` and `.AppImage.zsync` into `Linux/build/`.
 - The app icon is `Design/AppIcon.svg`; the tray glyphs are the `Design/` menu bar SVGs, recolored
   gray when packaging so they read on light and dark panels.
 

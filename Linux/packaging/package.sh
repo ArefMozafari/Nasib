@@ -1,5 +1,6 @@
 #!/bin/sh
-# Builds both binaries for release and writes the .deb, .rpm, .tar.gz and .AppImage into Linux/build/. Run it
+# Builds both binaries for release and writes the .deb, .rpm, .tar.gz, .AppImage and the AppImage's .zsync
+# file into Linux/build/. Run it
 # from the repository root inside the build container; `Linux/build.sh release` does that.
 set -eu
 
@@ -76,11 +77,18 @@ tray_glyphs "$APP_DIRECTORY/usr/share/icons/hicolor/scalable/status"
 cp /usr/share/icons/hicolor/index.theme "$APP_DIRECTORY/usr/share/icons/hicolor/"
 # GTK draws its icons through the SVG loader, which nothing links to, so it's named here.
 SVG_LOADER="$PIXBUF_DIRECTORY/2.10.0/loaders/libpixbufloader-svg.so"
+# AppImage managers identify the app and its version by these keys. They mean nothing outside an AppImage,
+# so only the AppImage's copy of the desktop file carries them.
+REPOSITORY_URL="https://github.com/ArefMozafari/Nasib"
+APP_IMAGE_DESKTOP_FILE="$(mktemp -d)/$DESKTOP_FILE"
+cp "Linux/packaging/$DESKTOP_FILE" "$APP_IMAGE_DESKTOP_FILE"
+printf 'X-AppImage-Name=Nasib\nX-AppImage-Version=%s\nX-AppImage-Arch=x86_64\nX-AppImage-Homepage=%s\nX-AppImage-UpdateURL=%s\n' \
+  "$VERSION" "$REPOSITORY_URL" "$REPOSITORY_URL" >> "$APP_IMAGE_DESKTOP_FILE"
 /opt/linuxdeploy/AppRun --appdir "$APP_DIRECTORY" \
   --executable "$TARGET/nasib" \
   --executable "$TARGET/nasib-engine" \
   --library "$SVG_LOADER" \
-  --desktop-file "Linux/packaging/$DESKTOP_FILE" \
+  --desktop-file "$APP_IMAGE_DESKTOP_FILE" \
   --icon-file Design/AppIcon.svg --icon-filename nasib \
   --custom-apprun Linux/packaging/AppRun
 # The loader is listed without its folder, so it's found beside the other bundled libraries.
@@ -89,7 +97,12 @@ SVG_LOADER="$PIXBUF_DIRECTORY/2.10.0/loaders/libpixbufloader-svg.so"
 mkdir -p "$APP_DIRECTORY/$SCHEMA_DIRECTORY"
 cp /$SCHEMA_DIRECTORY/org.gtk.gtk4.*.xml "$APP_DIRECTORY/$SCHEMA_DIRECTORY/"
 glib-compile-schemas "$APP_DIRECTORY/$SCHEMA_DIRECTORY"
+# The update information lets AppImageUpdate and AppImage managers find the newest release's .zsync file and
+# download only what changed.
 ARCH=x86_64 /opt/appimagetool/AppRun --no-appstream --runtime-file /opt/appimage-runtime \
+  --updateinformation "gh-releases-zsync|ArefMozafari|Nasib|latest|Nasib-*-linux-x64.AppImage.zsync" \
   "$APP_DIRECTORY" "$OUTPUT/$PACKAGE_NAME.AppImage"
+# appimagetool writes the .zsync file into the current folder, not beside the AppImage.
+mv "$PACKAGE_NAME.AppImage.zsync" "$OUTPUT/"
 
 ls -l "$OUTPUT"
