@@ -139,6 +139,10 @@ that behave like the other two apps, and Nasib keeps their Windscribe tunnel wor
     bundle needs, and the app clears them for the programs it opens.
   - Its files sit in a temporary mount, so launch at login names the AppImage file itself, and the tray and
     notifications get the bundled icons' paths (`Linux/src/app_image.rs`).
+  - It carries `gh-releases-zsync` update information, and its `.zsync` file is released beside it (#24), so
+    AppImageUpdate and AppImage managers can update it. Only its copy of the desktop file gets the
+    `X-AppImage-*` keys those managers read; the packages keep the plain one. The file names stay
+    `Nasib-<version>-linux-x64.*`, which the update information's pattern matches.
 - The version comes from one place, `Linux/Cargo.toml`, bumped with the other two apps.
 
 ## Testing
