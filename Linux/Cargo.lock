@@ -1106,7 +1106,7 @@ dependencies = [
 
 [[package]]
 name = "nasib-linux"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "async-channel",
  "gtk4",
